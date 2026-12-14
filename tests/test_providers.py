@@ -22,6 +22,7 @@ from app.services.providers.openrouter import OpenRouterProvider
 REQUEST = LookupRequest(
     brand="Volkswagen",
     model="Polo",
+    name="Polo",
     year=2015,
     engine="1.2 TSI",
     fuelType=FuelType.GASOLINE,

@@ -9,6 +9,7 @@ from app.services.retrieval.keyword_retriever import KeywordRetriever
 REQUEST = LookupRequest(
     brand="Volkswagen",
     model="Polo",
+    name="Polo",
     year=2015,
     engine="1.2 TSI",
     fuelType=FuelType.GASOLINE,
@@ -75,6 +76,7 @@ def test_retrieve_returns_empty_list_for_unknown_brand(knowledge_dir: Path):
     request = LookupRequest(
         brand="Toyota",
         model="Supra",
+        name="Supra",
         year=2020,
         engine="3.0",
         fuelType=FuelType.GASOLINE,
@@ -99,6 +101,7 @@ def test_retrieve_returns_empty_list_for_matching_brand_different_model(
     request = LookupRequest(
         brand="Volkswagen",
         model="Golf",
+        name="Golf",
         year=2015,
         engine="1.2 TSI",
         fuelType=FuelType.GASOLINE,

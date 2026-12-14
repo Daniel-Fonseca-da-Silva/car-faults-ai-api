@@ -20,7 +20,12 @@ from app.services.providers.stub import StubProvider
 from app.services.translate_service import TranslateService
 
 REQUEST = LookupRequest(
-    brand="Renault", model="Clio", year=2018, engine="1.5 dCi", fuelType=FuelType.DIESEL
+    brand="Renault",
+    model="Clio",
+    name="Clio",
+    year=2018,
+    engine="1.5 dCi",
+    fuelType=FuelType.DIESEL,
 )
 
 TRANSLATE_REQUEST = TranslateRequest(
@@ -138,6 +143,7 @@ async def test_lookup_endpoint_returns_503_when_all_providers_fail(
             json={
                 "brand": "Renault",
                 "model": "Clio",
+                "name": "Clio",
                 "year": 2018,
                 "engine": "1.5 dCi",
                 "fuelType": "diesel",
@@ -159,6 +165,7 @@ async def test_lookup_endpoint_succeeds_after_failover(async_client, auth_header
             json={
                 "brand": "Renault",
                 "model": "Clio",
+                "name": "Clio",
                 "year": 2018,
                 "engine": "1.5 dCi",
                 "fuelType": "diesel",

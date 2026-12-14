@@ -135,10 +135,26 @@ def test_load_heavy_vehicle_example_omits_doors():
     assert example["knownIssues"]
 
 
+def test_build_user_prompt_marks_missing_name_as_unknown():
+    request = LookupRequest(
+        brand="Volkswagen",
+        model="Fusca",
+        year=1975,
+        engine="1.3",
+        fuelType=FuelType.GASOLINE,
+    )
+
+    prompt = build_user_prompt(request)
+
+    assert request.name is None
+    assert "name=unknown" in prompt
+
+
 def test_build_user_prompt_includes_vehicle_fields():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -149,6 +165,7 @@ def test_build_user_prompt_includes_vehicle_fields():
 
     assert "brand=Seat" in prompt
     assert "model=Ibiza" in prompt
+    assert "name=Ibiza" in prompt
     assert "fuelType=diesel" in prompt
     assert "doors=5" in prompt
 
@@ -157,6 +174,7 @@ def test_build_user_prompt_includes_car_and_motorcycle_examples():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -173,6 +191,7 @@ def test_build_user_prompt_selects_electric_example_for_electric_fuel_type():
     request = LookupRequest(
         brand="Nissan",
         model="Leaf",
+        name="Leaf",
         year=2019,
         engine="electric",
         fuelType=FuelType.ELECTRIC,
@@ -189,6 +208,7 @@ def test_build_user_prompt_selects_heavy_vehicle_example_for_truck_brand():
     request = LookupRequest(
         brand="Scania",
         model="R-series",
+        name="R-series",
         year=2016,
         engine="DC13",
         fuelType=FuelType.DIESEL,
@@ -205,6 +225,7 @@ def test_build_user_prompt_selects_motorcycle_example_for_motorcycle_only_brand(
     request = LookupRequest(
         brand="Ducati",
         model="Monster",
+        name="Monster",
         year=2020,
         engine="937",
         fuelType=FuelType.GASOLINE,
@@ -220,6 +241,7 @@ def test_build_user_prompt_injects_only_two_examples():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -235,6 +257,7 @@ def test_build_user_prompt_handles_missing_doors():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -249,6 +272,7 @@ def test_build_user_prompt_defaults_language_to_en_gb():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -263,6 +287,7 @@ def test_build_user_prompt_includes_requested_language():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -302,6 +327,7 @@ def test_build_user_prompt_without_chunks_omits_retrieved_context():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,
@@ -317,6 +343,7 @@ def test_build_user_prompt_with_chunks_includes_retrieved_context():
     request = LookupRequest(
         brand="Volkswagen",
         model="Polo",
+        name="Polo",
         year=2015,
         engine="1.2 TSI",
         fuelType=FuelType.GASOLINE,
@@ -335,6 +362,7 @@ def test_build_user_prompt_places_retrieved_context_between_vehicle_data_and_exa
     request = LookupRequest(
         brand="Volkswagen",
         model="Polo",
+        name="Polo",
         year=2015,
         engine="1.2 TSI",
         fuelType=FuelType.GASOLINE,
@@ -408,6 +436,7 @@ def test_build_user_prompt_wraps_vehicle_data_in_delimiters():
     request = LookupRequest(
         brand="Seat",
         model="Ibiza",
+        name="Ibiza",
         year=2019,
         engine="1.0 TSI",
         fuelType=FuelType.DIESEL,

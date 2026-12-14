@@ -240,7 +240,7 @@ Rules:
      "vehicle": {
        "brand": string,
        "model": string,
-       "name": string,
+       "name": string | null,
        "year": number,
        "engine": string,
        "fuelType": "gasoline" | "diesel" | "electric" | "gpl" | "hybrid",
@@ -264,12 +264,15 @@ Rules:
      ]
    }
 3. "vehicle" must echo back the brand, model, year, engine and fuelType you
-   were given, plus doors when it was given (omit it for any vehicle it
-   does not apply to, e.g. motorcycles, trucks, boats, aircraft).
-4. "name" is derived, not an echo of the request: the commercial name plus
-   the generation/chassis/model-variant code when you know it (e.g. "Polo
-   6N1", "Clio II", "Intruder 125 (VL125)"). If the generation is uncertain
-   for the given year, use "Brand Model" instead of guessing a code.
+   were given, plus name and doors when they were given (omit doors for any
+   vehicle it does not apply to, e.g. motorcycles, trucks, boats, aircraft).
+4. "name" is the commercial name the user gave, with the generation/chassis/
+   model-variant code added when you know it for the given year (e.g. "Polo"
+   -> "Polo 6N1", "Clio" -> "Clio II", "Intruder 125" -> "Intruder 125
+   (VL125)"). If the generation is uncertain for the given year, return the
+   given name unchanged instead of guessing a code. If no name was given
+   (name=unknown), return null: many vehicles have no commercial name, and
+   you must never invent one.
 5. Every known issue must be specific to the given fuelType and inferred
    category - do not list a fault that only applies to a different fuel
    type or vehicle category for this vehicle.

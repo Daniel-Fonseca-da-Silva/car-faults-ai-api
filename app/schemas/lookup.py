@@ -116,6 +116,7 @@ class LookupRequest(BaseModel):
 
     brand: VehicleField
     model: VehicleField
+    name: VehicleField | None = None
     year: Annotated[int, Field(ge=1900, le=2030)]
     engine: VehicleField
     fuelType: FuelType
@@ -173,9 +174,13 @@ class AiVehicleResult(BaseModel):
 
     brand: str
     model: str
-    name: str = Field(
+    name: str | None = Field(
+        default=None,
         max_length=_NAME_MAX_LENGTH,
-        description='Commercial name including generation when known, e.g. "Polo 6N1"',
+        description=(
+            'Commercial name including generation when known, e.g. "Polo 6N1". '
+            "Null when no name was given."
+        ),
     )
     year: int
     engine: str

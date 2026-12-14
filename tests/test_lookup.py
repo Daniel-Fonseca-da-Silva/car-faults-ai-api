@@ -6,6 +6,7 @@ from app.schemas.lookup import AiVehicleResult, FuelType, TechSpecs
 VALID_PAYLOAD = {
     "brand": "Volkswagen",
     "model": "Polo",
+    "name": "Polo",
     "year": 2015,
     "engine": "1.2 TSI",
     "fuelType": "gasoline",
@@ -54,7 +55,7 @@ async def test_lookup_with_valid_request_returns_stub_result(
     assert body["vehicle"] == {
         "brand": "Volkswagen",
         "model": "Polo",
-        "name": "Volkswagen Polo",
+        "name": "Polo",
         "year": 2015,
         "engine": "1.2 TSI",
         "fuelType": "gasoline",

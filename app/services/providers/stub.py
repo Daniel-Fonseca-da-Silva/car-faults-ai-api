@@ -25,7 +25,7 @@ class StubProvider:
             vehicle=AiVehicleResult(
                 brand=request.brand,
                 model=request.model,
-                name=f"{request.brand} {request.model}",
+                name=request.name,
                 year=request.year,
                 engine=request.engine,
                 fuelType=request.fuelType,
