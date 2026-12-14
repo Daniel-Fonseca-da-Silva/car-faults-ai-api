@@ -7,3 +7,6 @@ httpx==0.28.1
 python-multipart==0.0.31
 slowapi==0.1.10
 redis==5.3.1
+# redis only pulls this in on Python < 3.11.3 (environment marker). The builder
+# image is newer 3.11 but the distroless runtime is 3.11.2, so pin it explicitly.
+async-timeout==4.0.3
