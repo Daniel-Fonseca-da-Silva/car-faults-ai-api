@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Awaitable, Callable
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from app.schemas.lookup import LookupRequest, LookupResponse
 from app.schemas.translate import TranslateRequest, TranslateResponse
@@ -14,6 +14,10 @@ from app.services.retrieval.models import KnowledgeChunk
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
+
+# Receives phase events while a lookup runs, e.g. {"phase": "provider",
+# "attempt": 1, "attempts": 3}. Only real work is reported.
+ProgressCallback = Callable[[dict[str, Any]], None]
 
 
 class AllProvidersFailedError(Exception):
@@ -31,30 +35,56 @@ class ProviderChain:
         self,
         request: LookupRequest,
         retrieved_chunks: list[KnowledgeChunk] | None = None,
+        on_progress: ProgressCallback | None = None,
     ) -> LookupResponse:
-        return await self._run(
+        result = await self._run(
             "ai_lookup",
             lambda provider: provider.generate(request, retrieved_chunks),
             enforce_lookup_quality,
+            on_progress,
         )
+        if on_progress is not None:
+            on_progress({"phase": "validated", "issues": len(result.knownIssues)})
+        return result
 
-    async def translate(self, request: TranslateRequest) -> TranslateResponse:
-        return await self._run(
+    async def translate(
+        self,
+        request: TranslateRequest,
+        on_progress: ProgressCallback | None = None,
+    ) -> TranslateResponse:
+        result = await self._run(
             "ai_translate",
             lambda provider: provider.translate(request),
             enforce_translate_quality,
+            on_progress,
         )
+        if on_progress is not None:
+            on_progress({"phase": "translated", "issues": len(result.knownIssues)})
+        return result
 
     async def _run(
         self,
         operation: str,
         call: Callable[[AiLookupProvider], Awaitable[T]],
         validate: Callable[[T], None],
+        on_progress: ProgressCallback | None = None,
     ) -> T:
         last_error: Exception | None = None
-        for provider in self._providers:
+        attempts = len(self._providers)
+        for index, provider in enumerate(self._providers, start=1):
+            if on_progress is not None:
+                on_progress(
+                    {
+                        "phase": "provider",
+                        "attempt": index,
+                        "attempts": attempts,
+                        "provider": provider.name,
+                    }
+                )
             try:
                 result = await call(provider)
+                if on_progress is not None:
+                    on_progress({"phase": "validate"})
                 validate(result)
             except ProviderError as exc:
                 logger.warning(
