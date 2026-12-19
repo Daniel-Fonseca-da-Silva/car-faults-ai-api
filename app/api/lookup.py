@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
 
 from app.api.dependencies import get_lookup_service
 from app.api.streaming import stream_operation
@@ -34,6 +35,6 @@ async def lookup_stream(
     request: Request,
     payload: LookupRequest,
     service: LookupService = Depends(get_lookup_service),
-):
+) -> StreamingResponse:
     """Same lookup as POST /lookup, streamed as server-sent events."""
     return stream_operation(lambda emit: service.lookup(payload, on_progress=emit))

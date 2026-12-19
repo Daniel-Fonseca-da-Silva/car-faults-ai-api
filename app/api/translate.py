@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
 
 from app.api.dependencies import get_translate_service
 from app.api.streaming import stream_operation
@@ -34,6 +35,6 @@ async def translate_stream(
     request: Request,
     payload: TranslateRequest,
     service: TranslateService = Depends(get_translate_service),
-):
+) -> StreamingResponse:
     """Same translation as POST /translate, streamed as server-sent events."""
     return stream_operation(lambda emit: service.translate(payload, on_progress=emit))
