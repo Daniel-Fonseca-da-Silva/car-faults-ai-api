@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from app.api.dependencies import get_lookup_service
+from app.api.streaming import stream_operation
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
 from app.core.security import verify_api_key
@@ -22,3 +23,17 @@ async def lookup(
     service: LookupService = Depends(get_lookup_service),
 ) -> LookupResponse:
     return await service.lookup(payload)
+
+
+@router.post(
+    "/lookup/stream",
+    dependencies=[Depends(verify_api_key)],
+)
+@limiter.limit(get_settings().RATE_LIMIT)
+async def lookup_stream(
+    request: Request,
+    payload: LookupRequest,
+    service: LookupService = Depends(get_lookup_service),
+):
+    """Same lookup as POST /lookup, streamed as server-sent events."""
+    return stream_operation(lambda emit: service.lookup(payload, on_progress=emit))
