@@ -3,10 +3,18 @@ from collections.abc import Awaitable, Callable
 from typing import Any, TypeVar
 
 from app.schemas.lookup import LookupRequest, LookupResponse
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceExplainResponse,
+    MaintenanceTranslateRequest,
+    MaintenanceTranslateResponse,
+)
 from app.schemas.translate import TranslateRequest, TranslateResponse
 from app.services.providers.base import AiLookupProvider, ProviderError
 from app.services.response_quality import (
     enforce_lookup_quality,
+    enforce_maintenance_quality,
+    enforce_maintenance_translate_quality,
     enforce_translate_quality,
 )
 from app.services.retrieval.models import KnowledgeChunk
@@ -61,6 +69,30 @@ class ProviderChain:
         if on_progress is not None:
             on_progress({"phase": "translated", "issues": len(result.knownIssues)})
         return result
+
+    async def translate_maintenance(
+        self,
+        request: MaintenanceTranslateRequest,
+        on_progress: ProgressCallback | None = None,
+    ) -> MaintenanceTranslateResponse:
+        return await self._run(
+            "ai_maintenance_translate",
+            lambda provider: provider.translate_maintenance(request),
+            lambda response: enforce_maintenance_translate_quality(request, response),
+            on_progress,
+        )
+
+    async def explain(
+        self,
+        request: MaintenanceExplainRequest,
+        on_progress: ProgressCallback | None = None,
+    ) -> MaintenanceExplainResponse:
+        return await self._run(
+            "ai_maintenance",
+            lambda provider: provider.explain(request),
+            lambda response: enforce_maintenance_quality(request, response),
+            on_progress,
+        )
 
     async def _run(
         self,

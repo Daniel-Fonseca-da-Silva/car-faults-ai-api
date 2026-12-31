@@ -5,12 +5,22 @@ import httpx
 
 from app.core.config import Settings
 from app.prompts.loader import (
+    build_maintenance_translate_user_prompt,
+    build_maintenance_user_prompt,
     build_translate_user_prompt,
     build_user_prompt,
+    load_maintenance_system_prompt,
+    load_maintenance_translate_system_prompt,
     load_system_prompt,
     load_translate_system_prompt,
 )
 from app.schemas.lookup import LookupRequest, LookupResponse
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceExplainResponse,
+    MaintenanceTranslateRequest,
+    MaintenanceTranslateResponse,
+)
 from app.schemas.translate import TranslateRequest, TranslateResponse
 from app.services.ai_metrics import AiCallMetrics
 from app.services.providers.base import ProviderError
@@ -72,6 +82,44 @@ class GeminiProvider:
         try:
             payload = extract_json_object(text)
             return TranslateResponse(**payload)
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
+            raise ProviderError(f"Gemini returned an invalid response: {exc}") from exc
+
+    async def translate_maintenance(
+        self, request: MaintenanceTranslateRequest
+    ) -> MaintenanceTranslateResponse:
+        if not self._api_key:
+            raise ProviderError(f"{self._api_key_env} is not configured")
+        if not self._model:
+            raise ProviderError("GEMINI_MODEL is not configured")
+
+        text = await self._generate_content(
+            load_maintenance_translate_system_prompt(),
+            build_maintenance_translate_user_prompt(request),
+        )
+
+        try:
+            payload = extract_json_object(text)
+            return MaintenanceTranslateResponse(**payload)
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
+            raise ProviderError(f"Gemini returned an invalid response: {exc}") from exc
+
+    async def explain(
+        self, request: MaintenanceExplainRequest
+    ) -> MaintenanceExplainResponse:
+        if not self._api_key:
+            raise ProviderError(f"{self._api_key_env} is not configured")
+        if not self._model:
+            raise ProviderError("GEMINI_MODEL is not configured")
+
+        user_prompt = build_maintenance_user_prompt(request)
+        text = await self._generate_content(
+            load_maintenance_system_prompt(), user_prompt
+        )
+
+        try:
+            payload = extract_json_object(text)
+            return MaintenanceExplainResponse(**payload)
         except (KeyError, IndexError, ValueError, TypeError) as exc:
             raise ProviderError(f"Gemini returned an invalid response: {exc}") from exc
 

@@ -4,12 +4,22 @@ from typing import cast
 import httpx
 
 from app.prompts.loader import (
+    build_maintenance_translate_user_prompt,
+    build_maintenance_user_prompt,
     build_translate_user_prompt,
     build_user_prompt,
+    load_maintenance_system_prompt,
+    load_maintenance_translate_system_prompt,
     load_system_prompt,
     load_translate_system_prompt,
 )
 from app.schemas.lookup import LookupRequest, LookupResponse
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceExplainResponse,
+    MaintenanceTranslateRequest,
+    MaintenanceTranslateResponse,
+)
 from app.schemas.translate import TranslateRequest, TranslateResponse
 from app.services.ai_metrics import AiCallMetrics
 from app.services.providers.base import ProviderError
@@ -75,6 +85,41 @@ class OpenAICompatibleProvider:
         try:
             payload = extract_json_object(text)
             return TranslateResponse(**payload)
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
+            raise ProviderError(
+                f"{self.name} returned an invalid response: {exc}"
+            ) from exc
+
+    async def translate_maintenance(
+        self, request: MaintenanceTranslateRequest
+    ) -> MaintenanceTranslateResponse:
+        self._require_api_key()
+
+        text = await self._complete(
+            load_maintenance_translate_system_prompt(),
+            build_maintenance_translate_user_prompt(request),
+        )
+
+        try:
+            payload = extract_json_object(text)
+            return MaintenanceTranslateResponse(**payload)
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
+            raise ProviderError(
+                f"{self.name} returned an invalid response: {exc}"
+            ) from exc
+
+    async def explain(
+        self, request: MaintenanceExplainRequest
+    ) -> MaintenanceExplainResponse:
+        self._require_api_key()
+
+        text = await self._complete(
+            load_maintenance_system_prompt(), build_maintenance_user_prompt(request)
+        )
+
+        try:
+            payload = extract_json_object(text)
+            return MaintenanceExplainResponse(**payload)
         except (KeyError, IndexError, ValueError, TypeError) as exc:
             raise ProviderError(
                 f"{self.name} returned an invalid response: {exc}"
