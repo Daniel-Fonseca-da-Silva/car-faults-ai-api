@@ -10,6 +10,7 @@ from starlette.responses import JSONResponse, Response
 from app.api.dependencies import PRODUCTION_APP_ENVS
 from app.api.health import router as health_router
 from app.api.lookup import router as lookup_router
+from app.api.maintenance import router as maintenance_router
 from app.api.translate import router as translate_router
 from app.core.config import get_settings
 from app.core.rate_limit import limiter, rate_limit_exceeded_handler
@@ -76,3 +77,4 @@ if settings.CORS_ALLOWED_ORIGINS:
 app.include_router(health_router)
 app.include_router(lookup_router)
 app.include_router(translate_router)
+app.include_router(maintenance_router)

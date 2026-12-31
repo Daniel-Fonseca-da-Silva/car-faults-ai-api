@@ -2,6 +2,7 @@ from fastapi import Depends
 
 from app.core.config import Settings, get_settings
 from app.services.lookup_service import LookupService
+from app.services.maintenance_service import MaintenanceService
 from app.services.providers.base import AiLookupProvider
 from app.services.providers.chain import ProviderChain
 from app.services.providers.gemini import GeminiProvider
@@ -74,3 +75,9 @@ def get_translate_service(
     settings: Settings = Depends(get_settings),
 ) -> TranslateService:
     return TranslateService(build_provider_chain(settings))
+
+
+def get_maintenance_service(
+    settings: Settings = Depends(get_settings),
+) -> MaintenanceService:
+    return MaintenanceService(build_provider_chain(settings))

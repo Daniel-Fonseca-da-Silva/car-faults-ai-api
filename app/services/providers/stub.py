@@ -7,6 +7,14 @@ from app.schemas.lookup import (
     LookupResponse,
     TechSpecs,
 )
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceExplainResponse,
+    MaintenanceExplanation,
+    MaintenanceTranslateItem,
+    MaintenanceTranslateRequest,
+    MaintenanceTranslateResponse,
+)
 from app.schemas.translate import TranslateRequest, TranslateResponse
 from app.services.retrieval.models import KnowledgeChunk
 
@@ -66,5 +74,35 @@ class StubProvider:
                     ],
                 )
                 for issue in request.knownIssues
+            ]
+        )
+
+    async def explain(
+        self, request: MaintenanceExplainRequest
+    ) -> MaintenanceExplainResponse:
+        return MaintenanceExplainResponse(
+            explanations=[
+                MaintenanceExplanation(
+                    component=item.component,
+                    text=(
+                        f"[{request.language.value}] Stub estimate ({item.component})."
+                    ),
+                    condition="attention",
+                    wearPercent=50,
+                )
+                for item in request.items
+            ]
+        )
+
+    async def translate_maintenance(
+        self, request: MaintenanceTranslateRequest
+    ) -> MaintenanceTranslateResponse:
+        prefix = f"[{request.targetLanguage.value}] "
+        return MaintenanceTranslateResponse(
+            translations=[
+                MaintenanceTranslateItem(
+                    component=item.component, text=f"{prefix}{item.text}"
+                )
+                for item in request.items
             ]
         )

@@ -9,6 +9,12 @@ all: a lookup with zero known issues.
 import logging
 
 from app.schemas.lookup import AiKnownIssueResult, IssueSeverity, LookupResponse
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceExplainResponse,
+    MaintenanceTranslateRequest,
+    MaintenanceTranslateResponse,
+)
 from app.schemas.translate import TranslateResponse
 from app.services.providers.base import ProviderError
 from app.services.response_safety import sanitize_sources
@@ -96,3 +102,37 @@ def enforce_translate_quality(response: TranslateResponse) -> None:
     """Mutate `response` in place - same per-issue rules, no emptiness gate."""
     for issue in response.knownIssues:
         _sanitize_issue(issue)
+
+
+def enforce_maintenance_quality(
+    request: MaintenanceExplainRequest,
+    response: MaintenanceExplainResponse,
+) -> None:
+    """One explanation per requested component, no extras, no duplicates."""
+    requested = [item.component for item in request.items]
+    returned = [entry.component for entry in response.explanations]
+    if sorted(requested) != sorted(returned):
+        raise ProviderError(
+            "maintenance explanations do not match the requested components"
+        )
+    for entry in response.explanations:
+        entry.text = entry.text.strip()
+        if not entry.text:
+            raise ProviderError("maintenance explanation text is empty")
+
+
+def enforce_maintenance_translate_quality(
+    request: MaintenanceTranslateRequest,
+    response: MaintenanceTranslateResponse,
+) -> None:
+    """One translation per requested component, no extras, no duplicates."""
+    requested = [item.component for item in request.items]
+    returned = [entry.component for entry in response.translations]
+    if sorted(requested) != sorted(returned):
+        raise ProviderError(
+            "maintenance translations do not match the requested components"
+        )
+    for entry in response.translations:
+        entry.text = entry.text.strip()
+        if not entry.text:
+            raise ProviderError("maintenance translation text is empty")
