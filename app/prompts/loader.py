@@ -3,11 +3,18 @@ from pathlib import Path
 from typing import Any, cast
 
 from app.schemas.lookup import FuelType, LookupRequest
+from app.schemas.maintenance import (
+    MaintenanceExplainRequest,
+    MaintenanceTranslateRequest,
+)
 from app.schemas.translate import TranslateRequest
 from app.services.retrieval.models import KnowledgeChunk
 
 _PROMPTS_DIR = Path(__file__).parent
 CURRENT_VERSION = "v1"
+# Maintenance notes have their own prompt version. v1 holds the maintenance prompt
+# with condition and wear estimate (formerly v3).
+MAINTENANCE_PROMPT_VERSION = "v1"
 
 # Wraps untrusted data (vehicle fields, known-issue text) so the system
 # prompt can tell the model to treat anything between these markers as
@@ -271,4 +278,46 @@ def build_translate_user_prompt(
         "(this example is for a DIFFERENT vehicle/language pair - do not copy "
         "its content, only its shape):\n"
         f"{json.dumps(example, ensure_ascii=False)}"
+    )
+
+
+_MAINTENANCE_DATA_BEGIN = "<<<MAINTENANCE_DATA>>>"
+_MAINTENANCE_DATA_END = "<<<END_MAINTENANCE_DATA>>>"
+
+
+def load_maintenance_system_prompt(version: str = MAINTENANCE_PROMPT_VERSION) -> str:
+    return (_PROMPTS_DIR / version / "maintenance_explain_system_prompt.txt").read_text(
+        encoding="utf-8"
+    )
+
+
+def build_maintenance_user_prompt(request: MaintenanceExplainRequest) -> str:
+    payload = request.model_dump(mode="json")
+    return (
+        f"{_MAINTENANCE_DATA_BEGIN}\n"
+        f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n"
+        f"{_MAINTENANCE_DATA_END}"
+    )
+
+
+def load_maintenance_translate_system_prompt() -> str:
+    # Own file, separate from the known-issues translate prompt.
+    path = _PROMPTS_DIR / MAINTENANCE_PROMPT_VERSION
+    return (path / "maintenance_translate_system_prompt.txt").read_text(
+        encoding="utf-8"
+    )
+
+
+def build_maintenance_translate_user_prompt(
+    request: MaintenanceTranslateRequest,
+) -> str:
+    payload = {
+        "sourceLanguage": request.sourceLanguage.value,
+        "targetLanguage": request.targetLanguage.value,
+        "items": [item.model_dump(mode="json") for item in request.items],
+    }
+    return (
+        f"{_MAINTENANCE_DATA_BEGIN}\n"
+        f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n"
+        f"{_MAINTENANCE_DATA_END}"
     )
